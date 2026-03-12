@@ -1,0 +1,112 @@
+<div class="chat-wrapper">
+
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <h2>⚡ UPCL Bill Assistant</h2>
+      <span class="status">🟢 Online</span>
+    </div>
+  </div>
+
+  <!-- Account Number Input -->
+  <div class="account-bar">
+    <input
+      type="text"
+      [(ngModel)]="accountNumber"
+      placeholder="Enter Account Number (e.g. ACC12345)"
+      class="account-input"
+    />
+  </div>
+
+  <!-- Chat Messages -->
+  <div class="chat-box" #chatBox>
+    <div
+      *ngFor="let msg of messages"
+      [class]="'message ' + msg.sender"
+    >
+      <div class="bubble" [innerHTML]="msg.text.replace(/\n/g, '<br>')"></div>
+      <div class="time">{{ msg.time }}</div>
+    </div>
+
+    <!-- Loading dots -->
+    <div class="message bot" *ngIf="isLoading">
+      <div class="bubble typing">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Questions -->
+  <div class="quick-btns">
+    <button (click)="quickAsk('mera bill smjhao')">📄 Bill Details</button>
+    <button (click)="quickAsk('complaint status')">📋 Complaint</button>
+    <button (click)="quickAsk('how to pay bill')">💳 Pay Bill</button>
+    <button (click)="quickAsk('toll free number')">📞 Helpline</button>
+  </div>
+
+  <!-- Voice Status Bar (shows when listening or error) -->
+  <div class="voice-status-bar" *ngIf="voiceStatusText">
+    <span class="voice-status-text">{{ voiceStatusText }}</span>
+  </div>
+
+  <!-- Input Box with Voice Button -->
+  <div class="chat-input">
+    <input
+      type="text"
+      [(ngModel)]="userInput"
+      placeholder="Type your question... (Hindi or English)"
+      (keydown)="onEnterKey($event)"
+      [disabled]="isLoading"
+    />
+
+    <!-- Voice Language Toggle (only shown if voice is supported) -->
+    <button
+      *ngIf="voiceSupported"
+      class="voice-lang-btn"
+      (click)="toggleVoiceLanguage()"
+      [title]="'Switch voice language: ' + (currentVoiceLang === 'hi-IN' ? 'Hindi' : 'English')"
+    >
+      {{ voiceLangLabel }}
+    </button>
+
+    <!-- Mic Button -->
+    <button
+      *ngIf="voiceSupported"
+      class="mic-btn"
+      [class.listening]="isListening"
+      (click)="toggleVoice()"
+      [disabled]="isLoading"
+      [title]="isListening ? 'Stop listening' : 'Click to speak'"
+    >
+      <span *ngIf="!isListening">🎤</span>
+      <span *ngIf="isListening" class="mic-pulse">🔴</span>
+    </button>
+
+    <!-- Voice not supported warning -->
+    <button
+      *ngIf="!voiceSupported"
+      class="mic-btn mic-disabled"
+      title="Voice not supported in this browser. Use Chrome or Edge."
+      disabled
+    >
+      🚫
+    </button>
+
+    <!-- Send Button -->
+    <button (click)="sendMessage()" [disabled]="isLoading">
+      {{ isLoading ? '...' : '➤' }}
+    </button>
+  </div>
+  <!-- Speaking indicator + Stop button -->
+<div class="voice-status-bar" *ngIf="isSpeaking">
+  <span class="voice-status-text">🔊 Speaking...</span>
+  <button 
+    style="margin-left:auto; padding:4px 12px; border-radius:12px; border:1px solid #e53935; 
+           background:white; color:#e53935; cursor:pointer; font-size:12px;"
+    (click)="stopSpeaking()">
+    ⏹ Stop
+  </button>
+</div>
+
+</div>
